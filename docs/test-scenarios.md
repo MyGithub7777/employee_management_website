@@ -311,3 +311,16 @@ Linux/emulator execution has not been run on GitHub. This workspace has no Git
 repository/remote configured. Repository connection, Pages setup, actual workflow
 execution, published URL, and hosted Auth/CRUD verification remain pending.
 
+## Published GitHub Pages verification
+
+On 3 December 2026 the owner chose a public repository after GitHub rejected Pages
+for the private repository on the current plan. The repository is public and
+Pages uses Actions at https://mygithub7777.github.io/employee_management_website/ .
+The GitHub verification job passed npm ci, unit tests, the complete emulator
+integration suite, type checks/build, and artifact upload. Rerunning the failed
+deployment after enabling Pages completed successfully. The live Login page loads
+and browser console reported zero errors. An unauthenticated employee route and
+refresh return to Login with assets loading from the underscore repository path.
+Authenticated hosted CRUD remains pending. Firebase authorized-domain expansion
+was rejected by automatic approval review, so no Auth access settings changed.
+

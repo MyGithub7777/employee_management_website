@@ -2,8 +2,10 @@
 
 The repository is named `employee_management_website` as requested by the owner. The current
 Vite base is `/employee_management_website/`, and application routes use hashes.
-Expected URL after publishing: `https://mygithub7777.github.io/employee_management_website/`.
-This is a URL template; deployment has not been performed or verified yet.
+Published URL: https://mygithub7777.github.io/employee_management_website/ .
+The repository is public, as requested by the owner for GitHub Free Pages support.
+GitHub Actions verification and Pages deployment succeeded on 3 December 2026.
+The live Login page loads successfully. Authenticated hosted CRUD remains unverified.
 
 ## Repository setup
 
@@ -50,8 +52,11 @@ After the Actions deployment finishes, record its actual URL and run these check
    browser errors, and failure/retry behavior. Record results and pending defects
    in `docs/test-scenarios.md`.
 
-GitHub Actions execution, Pages publishing, authorized-domain setup, and hosted
-authentication/CRUD verification require the destination repository/account.
+GitHub Actions execution and Pages publishing are verified. Adding the Pages domain
+to Firebase Authentication's authorized domains was blocked by automatic approval
+review because this is a persistent access-setting change requiring specific
+approval. That setting remains unchanged. Hosted authentication/CRUD verification
+with the owner's private credentials remains pending.
 
 References: [GitHub Pages custom workflows](https://docs.github.com/en/pages/getting-started-with-github-pages/using-custom-workflows-with-github-pages)
 and [Vite GitHub Pages deployment](https://vite.dev/guide/static-deploy.html#github-pages).

@@ -147,7 +147,9 @@ preserves records; errors allow retry; completion displays a summary. Reset reta
 authentication and unrelated documents. Hosted DEMO has no reset action, and the
 service rejects hosted targets before reading credentials or sending requests.
 Optional photo management remains separate. GitHub Pages deployment automation is
-prepared; connecting the destination repository and publishing remain pending.
+configured and published at https://mygithub7777.github.io/employee_management_website/ .
+The source repository is public as requested. Hosted login and CRUD verification
+with the owner's private credentials remain pending.
 Hosted Email/Password Authentication and the tested rules/indexes are
 deployed, and the owner-provided hosted administrator is authorized. Authenticated
 hosted application verification remains a manual check; see the setup guide.
