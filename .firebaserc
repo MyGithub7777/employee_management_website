@@ -1,0 +1,7 @@
+{
+  "projects": {
+    "default": "demo-ems-local",
+    "qa": "demo-ems-qa",
+    "demo": "employee-management-webs-53599"
+  }
+}

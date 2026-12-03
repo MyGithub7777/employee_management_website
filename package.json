@@ -1,0 +1,39 @@
+{
+  "name": "employee-management-website",
+  "private": true,
+  "version": "0.1.0",
+  "type": "module",
+  "engines": {
+    "node": ">=22.12.0",
+    "npm": ">=10"
+  },
+  "scripts": {
+    "dev": "vite",
+    "typecheck": "tsc --noEmit && tsc --project tsconfig.scripts.json --noEmit",
+    "build": "npm run typecheck && vite build",
+    "preview": "vite preview",
+    "dev:qa": "vite --mode qa",
+    "build:qa": "npm run build -- --mode qa",
+    "emulators": "node scripts/firebase.mjs emulators:start --only auth,firestore --project demo-ems-local",
+    "emulators:qa": "node scripts/firebase.mjs emulators:start --only auth,firestore --project demo-ems-qa",
+    "emulators:admin": "node scripts/provisionEmulatorAdmin.mjs demo-ems-local",
+    "test": "node --test tests/unit/*.test.mjs",
+    "test:firebase": "node scripts/firebase.mjs emulators:exec --only auth,firestore --project demo-ems-qa \"node --test --test-concurrency=1 tests/firebase/*.test.mjs\"",
+    "seed": "node --experimental-strip-types scripts/seedEmployees.ts --project=demo-ems-local",
+    "seed:qa": "node --experimental-strip-types scripts/seedEmployees.ts --project=demo-ems-qa"
+  },
+  "dependencies": {
+    "bootstrap": "5.3.9",
+    "firebase": "^13.4.0"
+  },
+  "devDependencies": {
+    "@firebase/rules-unit-testing": "^6.0.0",
+    "firebase-tools": "^15.37.0",
+    "typescript": "7.0.2",
+    "vite": "8.4.1"
+  },
+  "overrides": {
+    "@grpc/grpc-js": "^1.14.7",
+    "tar": "^8.0.5"
+  }
+}

@@ -1,0 +1,13 @@
+{
+  "departments": {
+    "IT": ["Developer", "QA Engineer", "Team Lead"],
+    "HR": ["HR Executive", "Recruiter", "HR Manager"],
+    "Finance": ["Accountant", "Finance Analyst", "Finance Manager"],
+    "Sales": ["Sales Executive", "Sales Manager"],
+    "Operations": ["Associate", "Operations Manager"]
+  },
+  "employmentTypes": ["Full-time", "Part-time", "Contract", "Intern"],
+  "skills": ["Java", "TypeScript", "JavaScript", "Python", "SQL", "Testing", "Communication", "Management"],
+  "genders": ["Male", "Female", "Other"],
+  "statuses": ["Active", "Inactive"]
+}

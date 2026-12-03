@@ -1,0 +1,7 @@
+rules_version = '2';
+service firebase.storage {
+  match /b/{bucket}/o {
+    // Photo management is a separate feature. Keep storage closed until enabled.
+    match /{path=**} { allow read, write: if false; }
+  }
+}

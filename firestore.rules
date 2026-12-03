@@ -1,0 +1,121 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function admin() {
+      return request.auth != null
+        && get(/databases/$(database)/documents/users/$(request.auth.uid)).data.uid == request.auth.uid
+        && get(/databases/$(database)/documents/users/$(request.auth.uid)).data.role == 'admin'
+        && get(/databases/$(database)/documents/users/$(request.auth.uid)).data.isActive == true;
+    }
+    function employeePath(id) { return /databases/$(database)/documents/employees/$(id); }
+    function emailPath(email) { return /databases/$(database)/documents/employeeEmails/$(email.lower()); }
+    function counterPath() { return /databases/$(database)/documents/counters/employeeCounter; }
+    function previousEmployeeNumber() {
+      return exists(counterPath()) ? get(counterPath()).data.lastEmployeeNumber : 0;
+    }
+    function nextId(number) {
+      return 'EMP' + (number < 10 ? '000' : number < 100 ? '00' : number < 1000 ? '0' : '') + string(number);
+    }
+    function validName(name) {
+      return name is string && name.size() >= 2 && name.size() <= 50
+        && name == name.trim() && name.matches("^[\\p{L} '\\-]+$");
+    }
+    function validEmail(email) {
+      return email is string && email.size() <= 254 && email == email.trim()
+        && email.matches('^[^\\s/@]+@[^\\s/@]+\\.[^\\s/@]+$');
+    }
+    function validDate(date) {
+      let parts = date.split('-');
+      let parsed = timestamp.date(int(parts[0]), int(parts[1]), int(parts[2]));
+      return date is string && date.matches('^[0-9]{4}-[0-9]{2}-[0-9]{2}$')
+        && parsed.year() == int(parts[0]) && parsed.month() == int(parts[1]) && parsed.day() == int(parts[2]);
+    }
+    function validDesignation(department, designation) {
+      return (department == 'IT' && designation in ['Developer', 'QA Engineer', 'Team Lead'])
+        || (department == 'HR' && designation in ['HR Executive', 'Recruiter', 'HR Manager'])
+        || (department == 'Finance' && designation in ['Accountant', 'Finance Analyst', 'Finance Manager'])
+        || (department == 'Sales' && designation in ['Sales Executive', 'Sales Manager'])
+        || (department == 'Operations' && designation in ['Associate', 'Operations Manager']);
+    }
+    function validEmployee(d, id) {
+      return d.keys().hasAll(['employeeId', 'firstName', 'lastName', 'email', 'mobile', 'gender',
+          'dateOfBirth', 'department', 'designation', 'joiningDate', 'employmentType', 'salary',
+          'skills', 'address', 'status', 'profilePhotoPath', 'createdAt', 'updatedAt'])
+        && d.keys().hasOnly(['employeeId', 'firstName', 'lastName', 'email', 'mobile', 'gender',
+          'dateOfBirth', 'department', 'designation', 'joiningDate', 'employmentType', 'salary',
+          'skills', 'address', 'status', 'profilePhotoPath', 'createdAt', 'updatedAt'])
+        && d.employeeId == id && id.matches('^EMP[0-9]{4,}$')
+        && validName(d.firstName) && validName(d.lastName) && validEmail(d.email)
+        && d.mobile is string && d.mobile.matches('^[0-9]{10}$')
+        && d.gender in ['Male', 'Female', 'Other']
+        && validDate(d.dateOfBirth) && validDate(d.joiningDate)
+        && d.department is string && d.designation is string && validDesignation(d.department, d.designation)
+        && d.employmentType in ['Full-time', 'Part-time', 'Contract', 'Intern']
+        && d.salary is number && d.salary >= 1 && d.salary <= 1000000
+        && math.abs(d.salary * 100 - math.round(d.salary * 100)) < 0.00001
+        && d.skills is list && d.skills.size() <= 8
+        && d.skills.hasOnly(['Java', 'TypeScript', 'JavaScript', 'Python', 'SQL', 'Testing', 'Communication', 'Management'])
+        && d.address is string && d.address.size() <= 250 && d.address == d.address.trim()
+        && d.status in ['Active', 'Inactive']
+        && (d.profilePhotoPath == null || (d.profilePhotoPath is string && d.profilePhotoPath.size() <= 1024))
+        && d.createdAt is timestamp && d.updatedAt == request.time;
+    }
+    function reserved(d) {
+      let reservation = getAfter(emailPath(d.email)).data;
+      return reservation.employeeId == d.employeeId && reservation.normalizedEmail == d.email.lower();
+    }
+    match /users/{uid} {
+      allow get: if request.auth != null && request.auth.uid == uid;
+      // Provision authorization only through the console or trusted administration.
+      allow list, create, update, delete: if false;
+    }
+    match /employees/{id} {
+      allow read: if admin();
+      allow create: if admin() && validEmployee(request.resource.data, id)
+        && request.resource.data.createdAt == request.time
+        && getAfter(counterPath()).data.lastEmployeeNumber == previousEmployeeNumber() + 1
+        && id == nextId(getAfter(counterPath()).data.lastEmployeeNumber)
+        && !exists(emailPath(request.resource.data.email)) && reserved(request.resource.data);
+      allow update: if admin() && validEmployee(request.resource.data, id)
+        && request.resource.data.createdAt == resource.data.createdAt
+        && reserved(request.resource.data)
+        && (request.resource.data.email.lower() == resource.data.email.lower()
+          || (!exists(emailPath(request.resource.data.email)) && !existsAfter(emailPath(resource.data.email))));
+      allow delete: if admin() && !existsAfter(emailPath(resource.data.email));
+    }
+    match /employeeEmails/{email} {
+      allow read: if admin();
+      allow create: if admin()
+        && request.resource.data.keys().hasAll(['normalizedEmail', 'employeeId', 'createdAt'])
+        && request.resource.data.keys().hasOnly(['normalizedEmail', 'employeeId', 'createdAt'])
+        && validEmail(email) && email == email.lower()
+        && request.resource.data.normalizedEmail == email
+        && request.resource.data.employeeId is string
+        && request.resource.data.createdAt == request.time
+        && getAfter(employeePath(request.resource.data.employeeId)).data.email.lower() == email;
+      allow update: if false;
+      allow delete: if admin() && (!existsAfter(employeePath(resource.data.employeeId))
+        || getAfter(employeePath(resource.data.employeeId)).data.email.lower() != email);
+    }
+    match /counters/{id} {
+      allow read: if admin() && id == 'employeeCounter';
+      allow update: if admin() && id == 'employeeCounter'
+        && request.resource.data.keys().hasAll(['lastEmployeeNumber', 'updatedAt'])
+        && request.resource.data.keys().hasOnly(['lastEmployeeNumber', 'updatedAt'])
+        && request.resource.data.lastEmployeeNumber is int
+        && request.resource.data.lastEmployeeNumber == resource.data.lastEmployeeNumber + 1
+        && request.resource.data.updatedAt == request.time
+        && !exists(employeePath(nextId(request.resource.data.lastEmployeeNumber)))
+        && existsAfter(employeePath(nextId(request.resource.data.lastEmployeeNumber)));
+      allow create: if admin() && id == 'employeeCounter'
+        && request.resource.data.keys().hasAll(['lastEmployeeNumber', 'updatedAt'])
+        && request.resource.data.keys().hasOnly(['lastEmployeeNumber', 'updatedAt'])
+        && request.resource.data.lastEmployeeNumber is int && request.resource.data.lastEmployeeNumber == 1
+        && request.resource.data.updatedAt == request.time
+        && !exists(employeePath('EMP0001'))
+        && getAfter(employeePath('EMP0001')).data.createdAt == request.time;
+      allow delete: if false;
+    }
+    match /{document=**} { allow read, write: if false; }
+  }
+}
