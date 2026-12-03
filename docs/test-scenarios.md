@@ -322,5 +322,6 @@ deployment after enabling Pages completed successfully. The live Login page load
 and browser console reported zero errors. An unauthenticated employee route and
 refresh return to Login with assets loading from the underscore repository path.
 Authenticated hosted CRUD remains pending. Firebase authorized-domain expansion
-was rejected by automatic approval review, so no Auth access settings changed.
+initially required explicit approval. After the owner approved it, the Pages domain
+mygithub7777.github.io was added and verified in the saved Firebase Auth configuration.
 
